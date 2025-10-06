@@ -71,3 +71,33 @@
     font-weight: 500;
     cursor: pointer;
 }
+
+.login-popup-error {
+    background: #fee;
+    border: 1px solid #fcc;
+    border-radius: 4px;
+    padding: 12px;
+    color: #c33;
+    font-size: 14px;
+    margin-top: -10px;
+    animation: shake 0.3s;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+.login-popup-container button:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+.login-popup-container button:hover:not(:disabled){
+    background-color: #ff4d4d;
+}
+
+.login-popup p span:hover{
+    text-decoration: underline;
+}

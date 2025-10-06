@@ -8,6 +8,9 @@ const LoginPopup = ({setShowLogin}) => {
 
     const {url, setToken} = useContext(StoreContext)
 
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
+
     const [currentState, setCurrentState] = useState('Login')
     const [data, setData] = useState({
         name:"",
@@ -19,17 +22,22 @@ const LoginPopup = ({setShowLogin}) => {
         const name = event.target.name
         const value = event.target.value 
         setData(data=>({...data,[name]:value}))
+        setError("");
     }
 
    const onLogin = async (event) =>{
-        event.preventDefault()
-        let newUrl = url;
-        if(currentState==='Login'){
-            newUrl+= "/api/user/login"
-        }else{
-            newUrl += "/api/user/register"
-        }
+    event.preventDefault()
+    setLoading(true);        // ADDED
+    setError("");            // ADDED
+    
+    let newUrl = url;
+    if(currentState==='Login'){
+        newUrl+= "/api/user/login"
+    }else{
+        newUrl += "/api/user/register"
+    }
 
+    try {                    // ADDED try-catch wrapper
         const response = await axios.post(newUrl,data);
 
         if(response.data.success){
@@ -37,9 +45,20 @@ const LoginPopup = ({setShowLogin}) => {
             localStorage.setItem("token", response.data.token)
             setShowLogin(false);
         }else{
-            alert(response.data.message);
+            setError(response.data.message);  // CHANGED from alert
         }
-   }
+    } catch (error) {        // ADDED catch block
+        if (error.response && error.response.status === 401) {
+            setError(error.response.data.message || "Invalid credentials");
+        } else if (error.response && error.response.data.message) {
+            setError(error.response.data.message);
+        } else {
+            setError("An error occurred. Please try again.");
+        }
+    } finally {              // ADDED finally block
+        setLoading(false);
+    }
+}
 
   return (
     <div className='login-popup'>
@@ -54,8 +73,15 @@ const LoginPopup = ({setShowLogin}) => {
                 <input name='email' onChange={onChangeHandler} value={data.email} type="email" placeholder='Your email' required />
                 <input name='password' onChange={onChangeHandler} value={data.password} type="password" placeholder='Password' required />
             </div>
+            {error && (
+                <div className="login-popup-error">
+                    {error}
+                </div>
+            )}
 
-            <button type='submit'>{currentState==='Sign Up'?'Create account':'Login'}</button>
+            <button type='submit' disabled={loading}>
+                {loading ? "Please wait..." : (currentState==='Sign Up'?'Create account':'Login')}
+            </button>            
             <div className="login-popup-condition">
                 <input type="checkbox" required />
                 <p>By continuing, I agree to the terms of use & privacy policy</p>
